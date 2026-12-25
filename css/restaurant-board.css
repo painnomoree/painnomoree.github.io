@@ -1,0 +1,166 @@
+/* 上海餐饮清洗数据 · 交互展板 */
+.restaurant-board {
+  margin: 28px 0 34px;
+  padding: 24px;
+  border: 1px solid rgba(216, 184, 120, .22);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(16, 42, 42, .96), rgba(9, 28, 29, .96));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .28);
+  color: #F3EEDF;
+}
+
+.restaurant-board .rb-title {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #F0D9A8;
+  letter-spacing: .04em;
+}
+
+.restaurant-board .rb-desc {
+  margin: 0 0 18px;
+  font-size: .88rem;
+  color: #A9BCB5;
+  line-height: 1.7;
+}
+
+.restaurant-board .rb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.restaurant-board .rb-stat {
+  padding: 14px 10px;
+  border: 1px solid rgba(216, 184, 120, .18);
+  border-radius: 12px;
+  background: rgba(216, 184, 120, .06);
+  text-align: center;
+}
+
+.restaurant-board .rb-stat-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #F0D9A8;
+  line-height: 1.3;
+}
+
+.restaurant-board .rb-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: .78rem;
+  color: #9CB0A9;
+}
+
+.restaurant-board .rb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.restaurant-board .rb-controls input,
+.restaurant-board .rb-controls select {
+  padding: 8px 12px;
+  border: 1px solid rgba(216, 184, 120, .32);
+  border-radius: 8px;
+  background: rgba(6, 24, 25, .85);
+  color: #F3EEDF;
+  font-size: .86rem;
+  outline: none;
+}
+
+.restaurant-board .rb-controls input:focus,
+.restaurant-board .rb-controls select:focus {
+  border-color: #D8B878;
+  box-shadow: 0 0 0 2px rgba(216, 184, 120, .18);
+}
+
+.restaurant-board .rb-controls input::placeholder { color: #7F9690; }
+.restaurant-board .rb-controls option { background: #102a2a; color: #F3EEDF; }
+
+.restaurant-board .rb-hint {
+  margin-left: auto;
+  font-size: .78rem;
+  color: #8FA39C;
+}
+
+.restaurant-board .rb-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(216, 184, 120, .16);
+  border-radius: 10px;
+}
+
+.restaurant-board table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .84rem;
+  white-space: nowrap;
+}
+
+.restaurant-board th,
+.restaurant-board td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(216, 184, 120, .12);
+  text-align: center;
+}
+
+.restaurant-board th {
+  position: sticky;
+  top: 0;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(216, 184, 120, .14);
+  color: #F0D9A8;
+  font-weight: 600;
+}
+
+.restaurant-board th:hover { background: rgba(216, 184, 120, .24); }
+.restaurant-board th .rb-arrow { opacity: .45; font-size: .7rem; margin-left: 3px; }
+.restaurant-board th.rb-sorted .rb-arrow { opacity: 1; color: #F0D9A8; }
+
+.restaurant-board tbody tr:nth-child(even) { background: rgba(255, 255, 255, .025); }
+.restaurant-board tbody tr:hover { background: rgba(216, 184, 120, .1); }
+
+.restaurant-board .rb-rank {
+  display: inline-block;
+  min-width: 26px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(216, 184, 120, .16);
+  color: #F0D9A8;
+  font-weight: 700;
+}
+
+.restaurant-board .rb-download {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 9px 16px;
+  border: 1px solid rgba(216, 184, 120, .5);
+  border-radius: 8px;
+  color: #F0D9A8;
+  text-decoration: none;
+  font-size: .86rem;
+  transition: all .2s;
+}
+
+.restaurant-board .rb-download:hover {
+  background: rgba(216, 184, 120, .18);
+  color: #FFF3D6;
+  text-decoration: none;
+}
+
+.restaurant-board .rb-note {
+  margin: 12px 0 0;
+  font-size: .76rem;
+  color: #8FA39C;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .restaurant-board .rb-stats { grid-template-columns: repeat(2, 1fr); }
+  .restaurant-board .rb-hint { margin-left: 0; }
+}

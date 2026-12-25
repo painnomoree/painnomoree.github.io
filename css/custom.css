@@ -1,0 +1,70 @@
+/* yuyimin-blog — lavender twilight light theme */
+
+#page-header {
+  position: relative;
+  background-position: center 42% !important;
+  background-size: cover !important;
+}
+
+#page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(250, 246, 255, .10) 0%, rgba(232, 220, 248, .30) 100%);
+  pointer-events: none;
+}
+
+#site-title,
+#page-header .site-title {
+  color: #4A326E !important;
+  letter-spacing: .08em;
+  font-weight: 700 !important;
+  text-shadow: 0 2px 16px rgba(255, 252, 255, .95);
+}
+
+#site-subtitle,
+#page-header .site-subtitle {
+  color: #71549E !important;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 10px rgba(255, 252, 255, .95);
+}
+
+#site-subtitle::after {
+  content: "|";
+  margin-left: 2px;
+  color: #7B5EA7;
+  animation: yym-blink 1s step-end infinite;
+}
+
+@keyframes yym-blink {
+  50% { opacity: 0; }
+}
+
+#site-info {
+  position: relative;
+  z-index: 2;
+}
+
+.card-widget,
+.post,
+#aside-content .card-widget {
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(123, 94, 167, .10) !important;
+}
+
+.author-info-name {
+  color: #61448F !important;
+  letter-spacing: .04em;
+}
+
+.avatar-img img {
+  border: 2px solid rgba(123, 94, 167, .42) !important;
+}
+
+.scroll-down-effects {
+  color: #71549E !important;
+}
+
+#footer {
+  letter-spacing: .06em;
+}

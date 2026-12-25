@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Python 数据清洗实践记录 | 余怡敏的博客</title><meta name="author" content="余怡敏"><meta name="copyright" content="余怡敏"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#241B36"><meta name="description" content="从 96,399 行到 64,028 行：Python 数据清洗实践记录本次实践以《上海餐饮数据.csv》为原始素材，使用 Python（pandas、numpy）编写 result.py，按照六个任务逐步完成数据清洗，最终输出 上海餐饮_清洗后.xlsx 与 上海餐饮_清洗后.csv，并把清洗结果整理成统计表与样例节选，便于逐项复核。 一、清洗流程与每一步的行数变化   步骤 操作内容 处理后行">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 数据清洗实践记录">
+<meta property="og:url" content="https://painnomoree.github.io/python-data-cleaning/index.html">
+<meta property="og:site_name" content="余怡敏的博客">
+<meta property="og:description" content="从 96,399 行到 64,028 行：Python 数据清洗实践记录本次实践以《上海餐饮数据.csv》为原始素材，使用 Python（pandas、numpy）编写 result.py，按照六个任务逐步完成数据清洗，最终输出 上海餐饮_清洗后.xlsx 与 上海餐饮_清洗后.csv，并把清洗结果整理成统计表与样例节选，便于逐项复核。 一、清洗流程与每一步的行数变化   步骤 操作内容 处理后行">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://painnomoree.github.io/images/yuyimin-cover.jpg">
+<meta property="article:published_time" content="2026-12-21T15:28:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T00:16:54.000Z">
+<meta property="article:author" content="余怡敏">
+<meta property="article:tag" content="劳动教育">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="pandas">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://painnomoree.github.io/images/yuyimin-cover.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Python 数据清洗实践记录",
+  "url": "https://painnomoree.github.io/python-data-cleaning/",
+  "image": "https://painnomoree.github.io/images/yuyimin-cover.jpg",
+  "datePublished": "2026-12-21T15:28:00.000Z",
+  "dateModified": "2026-12-25T00:16:54.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "余怡敏",
+      "url": "https://painnomoree.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://painnomoree.github.io/python-data-cleaning/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#241B36')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#FAF7FE')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Python 数据清洗实践记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><link rel="stylesheet" href="/css/restaurant-board.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/yuyimin-avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">8</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/images/yuyimin-cover.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">余怡敏的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">Python 数据清洗实践记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Python 数据清洗实践记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-21T15:28:00.000Z" title="发表于 2026-12-21 23:28:00">2026-12-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-25T00:16:54.000Z" title="更新于 2026-12-25 08:16:54">2026-12-25</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5/">数据清洗实践</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="从-96-399-行到-64-028-行：Python-数据清洗实践记录"><a href="#从-96-399-行到-64-028-行：Python-数据清洗实践记录" class="headerlink" title="从 96,399 行到 64,028 行：Python 数据清洗实践记录"></a>从 96,399 行到 64,028 行：Python 数据清洗实践记录</h1><p>本次实践以《上海餐饮数据.csv》为原始素材，使用 Python（pandas、numpy）编写 <code>result.py</code>，按照六个任务逐步完成数据清洗，最终输出 <code>上海餐饮_清洗后.xlsx</code> 与 <code>上海餐饮_清洗后.csv</code>，并把清洗结果整理成统计表与样例节选，便于逐项复核。</p>
+<h2 id="一、清洗流程与每一步的行数变化"><a href="#一、清洗流程与每一步的行数变化" class="headerlink" title="一、清洗流程与每一步的行数变化"></a>一、清洗流程与每一步的行数变化</h2><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作内容</th>
+<th align="right">处理后行数</th>
+<th align="right">变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>读取原始数据（11 列）</td>
+<td align="right">96,399</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>删除全空列与「城市」列，去除「行政区」首尾空格</td>
+<td align="right">96,399</td>
+<td align="right">保留 9 列</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>drop_duplicates()</code> 去除完全重复行</td>
+<td align="right">77,685</td>
+<td align="right">−18,714</td>
+</tr>
+<tr>
+<td>3</td>
+<td>按「类别 + 行政区 + Lng + Lat」去重</td>
+<td align="right">64,154</td>
+<td align="right">−13,531</td>
+</tr>
+<tr>
+<td>4</td>
+<td>去除类别&#x2F;行政区缺失；三项评分 0 值用中位数填补</td>
+<td align="right">64,037</td>
+<td align="right">−117</td>
+</tr>
+<tr>
+<td>5</td>
+<td>经纬度范围筛选（Lng 120.85–122.12，Lat 30.68–31.88）</td>
+<td align="right"><strong>64,028</strong></td>
+<td align="right">−9</td>
+</tr>
+</tbody></table>
+<p>其中第 4 步中，口味、环境、服务三项评分的 0 值分别用中位数 <strong>7.3 &#x2F; 7.2 &#x2F; 7.3</strong> 填补，各填补 12,819 处。这样既消除了”0 分”这类伪缺失对均值的拉低，又保留了样本量。</p>
+<h2 id="二、关键代码思路"><a href="#二、关键代码思路" class="headerlink" title="二、关键代码思路"></a>二、关键代码思路</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">df = pd.<span class="title function_ invoke__">read_csv</span>(<span class="string">&quot;上海餐饮数据.csv&quot;</span>, encoding=<span class="string">&quot;utf-8-sig&quot;</span>)</span><br><span class="line">df_clean = df.<span class="title function_ invoke__">dropna</span>(axis=<span class="number">1</span>, how=<span class="string">&quot;all&quot;</span>).<span class="title function_ invoke__">drop</span>(columns=[<span class="string">&quot;城市&quot;</span>])</span><br><span class="line">df_clean[<span class="string">&quot;行政区&quot;</span>] = df_clean[<span class="string">&quot;行政区&quot;</span>].<span class="property">str</span>.<span class="title function_ invoke__">strip</span>()</span><br><span class="line">df_clean = df_clean.<span class="title function_ invoke__">drop_duplicates</span>()</span><br><span class="line">df_clean = df_clean.<span class="title function_ invoke__">drop_duplicates</span>(subset=[<span class="string">&quot;类别&quot;</span>,<span class="string">&quot;行政区&quot;</span>,<span class="string">&quot;Lng&quot;</span>,<span class="string">&quot;Lat&quot;</span>], keep=<span class="string">&quot;first&quot;</span>)</span><br><span class="line">df_clean = df_clean.<span class="title function_ invoke__">dropna</span>(subset=[<span class="string">&quot;类别&quot;</span>,<span class="string">&quot;行政区&quot;</span>])</span><br><span class="line"><span class="keyword">for</span> col <span class="keyword">in</span> [<span class="string">&quot;口味&quot;</span>, <span class="string">&quot;环境&quot;</span>, <span class="string">&quot;服务&quot;</span>]:</span><br><span class="line">    df_clean[col] = df_clean[col].<span class="title function_ invoke__">replace</span>(<span class="number">0</span>, np.<span class="property">nan</span>).<span class="title function_ invoke__">fillna</span>(df_clean[col].<span class="title function_ invoke__">median</span>())</span><br><span class="line">df_clean = df_clean[(df_clean[<span class="string">&quot;Lng&quot;</span>] &gt;= <span class="number">120.85</span>) &amp; (df_clean[<span class="string">&quot;Lng&quot;</span>] &lt;= <span class="number">122.12</span>)</span><br><span class="line">                  &amp; (df_clean[<span class="string">&quot;Lat&quot;</span>] &gt;= <span class="number">30.68</span>) &amp; (df_clean[<span class="string">&quot;Lat&quot;</span>] &lt;= <span class="number">31.88</span>)]</span><br><span class="line">df_clean.<span class="title function_ invoke__">to_excel</span>(<span class="string">&quot;上海餐饮_清洗后.xlsx&quot;</span>, index=<span class="literal">False</span>)</span><br><span class="line">df_clean.<span class="title function_ invoke__">to_csv</span>(<span class="string">&quot;上海餐饮_清洗后.csv&quot;</span>, index=<span class="literal">False</span>, encoding=<span class="string">&quot;utf-8-sig&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<h2 id="三、清洗后的数据概览"><a href="#三、清洗后的数据概览" class="headerlink" title="三、清洗后的数据概览"></a>三、清洗后的数据概览</h2><p>最终数据集共 <strong>64,028 条记录、9 个字段</strong>（类别、行政区、点评数、口味、环境、服务、人均消费、Lng、Lat），覆盖 <strong>17 个行政区、28 个品类</strong>，总点评数 <strong>19,765,360</strong> 条；剔除 0 值占位后，人均消费均值约 <strong>¥71.2</strong>（有效记录 34,862 条）。</p>
+<ul>
+<li>评分整体集中在 7.2–7.4：口味 7.38 &gt; 环境 7.32 &#x3D; 服务 7.32。</li>
+<li>门店数最多的品类为快餐（10,744）、甜点（8,115）、美食（6,290）；行政区以浦东新区（9,244）、闵行区（6,792）居前。</li>
+<li>仍有需要注意的口径问题：<code>人均消费 = 0</code> 有 29,166 条（45.5%）、<code>点评数 = 0</code> 有 12,189 条（19.0%），多为缺失占位，做价格或热度统计时应剔除；数据还保留「闸北区」「卢湾区」等旧行政区划，说明来源年份较早。</li>
+</ul>
+<h2 id="四、劳动体会"><a href="#四、劳动体会" class="headerlink" title="四、劳动体会"></a>四、劳动体会</h2><p>清洗数据看似只是敲几行代码，实际每一步都要回到业务含义上去判断：哪一列真的没用、什么样的重复算重复、0 分是真实评价还是缺失、坐标越界意味着什么。反复核对行数、抽查中位数和极值，让我体会到”把数据做干净”本身就是一种需要耐心与责任心的劳动；只有底稿可靠，后续的分析与展示才有意义。</p>
+<p>下面是清洗结果的前 10 条原样节选，以及从表格软件中截取的实际数据画面：</p>
+<blockquote>
+<p>节选：清洗后数据集的前 10 条记录（全表共 64,028 条）。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>行政区</th>
+<th>点评数</th>
+<th>口味</th>
+<th>环境</th>
+<th>服务</th>
+<th>人均消费</th>
+<th>Lng</th>
+<th>Lat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>烧烤</td>
+<td>浦东新区</td>
+<td>176</td>
+<td>8</td>
+<td>8.6</td>
+<td>7.9</td>
+<td>124</td>
+<td>121.9678597</td>
+<td>30.88447665</td>
+</tr>
+<tr>
+<td>美食</td>
+<td>闵行区</td>
+<td>2</td>
+<td>6.1</td>
+<td>6.5</td>
+<td>6.3</td>
+<td>0</td>
+<td>121.9677809</td>
+<td>30.88381825</td>
+</tr>
+<tr>
+<td>粤菜</td>
+<td>浦东新区</td>
+<td>141</td>
+<td>6.7</td>
+<td>7.2</td>
+<td>6.6</td>
+<td>141</td>
+<td>121.933142</td>
+<td>30.89322409</td>
+</tr>
+<tr>
+<td>海鲜</td>
+<td>浦东新区</td>
+<td>76</td>
+<td>7.2</td>
+<td>7.2</td>
+<td>7.3</td>
+<td>148</td>
+<td>121.9260623</td>
+<td>30.89986826</td>
+</tr>
+<tr>
+<td>烧烤</td>
+<td>浦东新区</td>
+<td>600</td>
+<td>7.2</td>
+<td>7.6</td>
+<td>7</td>
+<td>143</td>
+<td>121.9258774</td>
+<td>30.90109977</td>
+</tr>
+<tr>
+<td>本菜</td>
+<td>嘉定区</td>
+<td>69</td>
+<td>8.2</td>
+<td>8.9</td>
+<td>8.4</td>
+<td>66</td>
+<td>121.925866</td>
+<td>30.90638367</td>
+</tr>
+<tr>
+<td>浙菜</td>
+<td>浦东新区</td>
+<td>21</td>
+<td>7</td>
+<td>7</td>
+<td>6.9</td>
+<td>146</td>
+<td>121.9235668</td>
+<td>30.90046394</td>
+</tr>
+<tr>
+<td>海鲜</td>
+<td>浦东新区</td>
+<td>46</td>
+<td>6.1</td>
+<td>6.2</td>
+<td>6</td>
+<td>77</td>
+<td>121.9226238</td>
+<td>30.89948559</td>
+</tr>
+<tr>
+<td>烧烤</td>
+<td>浦东新区</td>
+<td>4</td>
+<td>6.9</td>
+<td>6.9</td>
+<td>6.9</td>
+<td>0</td>
+<td>121.9225918</td>
+<td>30.89900991</td>
+</tr>
+<tr>
+<td>浙菜</td>
+<td>浦东新区</td>
+<td>54</td>
+<td>7.1</td>
+<td>7.1</td>
+<td>7</td>
+<td>50</td>
+<td>121.9225027</td>
+<td>30.90187732</td>
+</tr>
+</tbody></table>
+<p><img src="/images/shanghai-restaurant-data.png" alt="上海餐饮清洗后表格截图"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://painnomoree.github.io">余怡敏</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://painnomoree.github.io/python-data-cleaning/">https://painnomoree.github.io/python-data-cleaning/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://painnomoree.github.io" target="_blank">余怡敏的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">劳动教育</a><a class="post-meta__tags" href="/tags/Python/">Python</a><a class="post-meta__tags" href="/tags/pandas/">pandas</a></div><div class="post-share"><div class="social-share" data-image="/images/yuyimin-cover.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/leye-china-s2/" title="《乐业中国·第二季》观后感"><img class="cover" src="/images/yuyimin-cover.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">《乐业中国·第二季》观后感</div></div><div class="info-2"><div class="info-item-1">在平凡岗位上看清劳动的分量——《乐业中国·第二季》观后感观看《乐业中国·第二季》时，我更关注劳动者如何完成每天的工作。不同职业的工作环境各不相同，但许多任务都有清晰的流程：信息登记、资料整理、按标准核对数据等环节，只要规则明确、输入稳定，就可以借助软件或设备提高效率；标准化让重复劳动更加可靠，也让人腾出手去处理需要判断的问题。 一、标准化背后的劳动智慧让我思考的是，职业中还有许多难以完全交给...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/leye-china-s2/" title="《乐业中国·第二季》观后感"><img class="cover" src="/images/yuyimin-cover.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-21</div><div class="info-item-2">《乐业中国·第二季》观后感</div></div><div class="info-2"><div class="info-item-1">在平凡岗位上看清劳动的分量——《乐业中国·第二季》观后感观看《乐业中国·第二季》时，我更关注劳动者如何完成每天的工作。不同职业的工作环境各不相同，但许多任务都有清晰的流程：信息登记、资料整理、按标准核对数据等环节，只要规则明确、输入稳定，就可以借助软件或设备提高效率；标准化让重复劳动更加可靠，也让人腾出手去处理需要判断的问题。 一、标准化背后的劳动智慧让我思考的是，职业中还有许多难以完全交给...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/yuyimin-avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">余怡敏</div><div class="author-info-description">余怡敏的 Hexo 博客，记录劳动教育观影思考与上海餐饮数据分析</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">8</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%8E-96-399-%E8%A1%8C%E5%88%B0-64-028-%E8%A1%8C%EF%BC%9APython-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">从 96,399 行到 64,028 行：Python 数据清洗实践记录</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%B8%85%E6%B4%97%E6%B5%81%E7%A8%8B%E4%B8%8E%E6%AF%8F%E4%B8%80%E6%AD%A5%E7%9A%84%E8%A1%8C%E6%95%B0%E5%8F%98%E5%8C%96"><span class="toc-number">1.1.</span> <span class="toc-text">一、清洗流程与每一步的行数变化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81%E6%80%9D%E8%B7%AF"><span class="toc-number">1.2.</span> <span class="toc-text">二、关键代码思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%B8%85%E6%B4%97%E5%90%8E%E7%9A%84%E6%95%B0%E6%8D%AE%E6%A6%82%E8%A7%88"><span class="toc-number">1.3.</span> <span class="toc-text">三、清洗后的数据概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%8A%B3%E5%8A%A8%E4%BD%93%E4%BC%9A"><span class="toc-number">1.4.</span> <span class="toc-text">四、劳动体会</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/python-data-cleaning/" title="Python 数据清洗实践记录"><img src="/images/yuyimin-cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Python 数据清洗实践记录"/></a><div class="content"><a class="title" href="/python-data-cleaning/" title="Python 数据清洗实践记录">Python 数据清洗实践记录</a><time datetime="2026-12-21T15:28:00.000Z" title="发表于 2026-12-21 23:28:00">2026-12-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/leye-china-s2/" title="《乐业中国·第二季》观后感"><img src="/images/yuyimin-cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《乐业中国·第二季》观后感"/></a><div class="content"><a class="title" href="/leye-china-s2/" title="《乐业中国·第二季》观后感">《乐业中国·第二季》观后感</a><time datetime="2026-12-21T15:22:00.000Z" title="发表于 2026-12-21 23:22:00">2026-12-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/miracle-boy/" title="《奇迹·笨小孩》观后感"><img src="/images/yuyimin-cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《奇迹·笨小孩》观后感"/></a><div class="content"><a class="title" href="/miracle-boy/" title="《奇迹·笨小孩》观后感">《奇迹·笨小孩》观后感</a><time datetime="2026-12-21T15:20:00.000Z" title="发表于 2026-12-21 23:20:00">2026-12-21</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 余怡敏</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script src="/js/restaurant-board.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
